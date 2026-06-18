@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Culinary AI Parser - AI-Powered Recipe Extraction</title>
+    <meta name="description" content="Extract unstructured text into validated recipe cards with beautiful cooking-themed 3D animations, GSAP effects, and smooth scrolling.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Three.js Background Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- App Container -->
+    <div id="app">
+        
+        <!-- Navigation Header -->
+        <header class="main-header">
+            <div class="container header-container">
+                <a href="#" class="brand-logo">
+                    <i data-lucide="chef-hat"></i>
+                    <span>CULINARY AI</span>
+                </a>
+                <nav class="nav-links">
+                    <a href="#workspace" class="nav-link">Prep Table</a>
+                    <a href="#history-section" class="nav-link">Recipe Catalog</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Smooth Scroll Wrapper -->
+        <main class="scroll-container">
+            
+            <!-- Hero / Landing Section -->
+            <section class="hero-section" id="hero">
+                <div class="container hero-grid">
+                    <div class="hero-content">
+                        <div class="tagline-badge">AI Culinary Assistant</div>
+                        <h1 class="hero-title">Transform Messy Texts <br>into <span>Perfect Recipes</span></h1>
+                        <p class="hero-subtitle">
+                            Paste unstructured cooking logs, Grandma's secret notes, or messy chat logs, and watch our AI extract validated, structured recipe cards instantly.
+                        </p>
+                        <div class="hero-cta-group">
+                            <a href="#workspace" class="btn btn-primary" id="scroll-to-work">
+                                <span>Enter the Kitchen</span>
+                                <i data-lucide="chef-hat"></i>
+                            </a>
+                            <a href="#history-section" class="btn btn-secondary">
+                                <span>View History</span>
+                                <i data-lucide="history"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="hero-visual">
+                        <div class="image-frame-wrapper">
+                            <img src="/static/chef.png" alt="Professional Chef plating a gourmet dish" class="hero-image">
+                            <!-- Overlay card -->
+                            <div class="chef-overlay-card">
+                                <div class="overlay-card-header">
+                                    <i data-lucide="sparkles" class="accent-color"></i>
+                                    <span>Chef's Assistant</span>
+                                </div>
+                                <p>Extracting prep times, ingredient weights, and cooking instructions in milliseconds.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scroll-indicator">
+                    <span class="mouse-icon">
+                        <span class="wheel"></span>
+                    </span>
+                    <span class="label">Scroll Down</span>
+                </div>
+            </section>
+
+            <!-- Parser Workspace Section -->
+            <section class="workspace-section" id="workspace">
+                <div class="container">
+                    <div class="section-header">
+                        <div class="badge">Workspace</div>
+                        <h2 class="section-title">The Prep Table</h2>
+                        <p class="section-desc">Drop your unstructured text below. Select a sample to test the parser instantly.</p>
+                    </div>
+
+                    <div class="workspace-grid">
+                        <!-- Left Panel: Input Area -->
+                        <div class="input-panel glass-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i data-lucide="edit-3" class="accent-color"></i>
+                                    <h3>Raw Recipe Text</h3>
+                                </div>
+                                <div class="sample-selectors">
+                                    <button class="btn-sample" id="sample-pizza">
+                                        <i data-lucide="pizza"></i> Pizza
+                                    </button>
+                                    <button class="btn-sample" id="sample-cake">
+                                        <i data-lucide="cake-slice"></i> Cake
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <textarea id="recipe-input" placeholder="Type or paste messy cooking instructions here... e.g., 'So last night we made some pizza, prep took around 20 minutes...'" maxlength="2000"></textarea>
+                                <div class="textarea-footer">
+                                    <span id="char-counter">0 / 2000 characters</span>
+                                    <button id="clear-input" class="btn-text">Clear</button>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button id="parse-btn" class="btn btn-action">
+                                    <span>Cook & Parse Recipe</span>
+                                    <i data-lucide="sparkles"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Output Showcase & Loader -->
+                        <div class="output-panel glass-card">
+                            
+                            <!-- State 1: Placeholder/Empty State -->
+                            <div id="output-placeholder" class="output-state active">
+                                <div class="placeholder-content">
+                                    <!-- Embedded Ingredients flat lay image -->
+                                    <div class="placeholder-image-wrapper">
+                                        <img src="/static/ingredients.png" alt="Fresh cooking ingredients flat lay" class="placeholder-image">
+                                    </div>
+                                    <h3>Awaiting Ingredients</h3>
+                                    <p>Fill in the raw text on the left and click <strong>Cook & Parse</strong> to generate your structured recipe card.</p>
+                                </div>
+                            </div>
+
+                            <!-- State 2: Culinary Loader -->
+                            <div id="output-loader" class="output-state">
+                                <div class="loader-content">
+                                    <!-- Cooking Pot Loader -->
+                                    <div class="pot-wrapper">
+                                        <div class="pot-lid"></div>
+                                        <div class="pot"></div>
+                                        <div class="pot-handles"></div>
+                                        <div class="steam-particles">
+                                            <span class="steam-bubble"></span>
+                                            <span class="steam-bubble"></span>
+                                            <span class="steam-bubble"></span>
+                                            <span class="steam-bubble"></span>
+                                        </div>
+                                    </div>
+                                    <h3 class="loader-text">Simmering under validation...</h3>
+                                    <p>FastAPI is querying Ollama (Qwen 2.5) to parse and validate the recipe structure.</p>
+                                </div>
+                            </div>
+
+                            <!-- State 3: Recipe Card Visual Showcase -->
+                            <div id="output-recipe" class="output-state">
+                                <div class="recipe-card-header">
+                                    <div class="recipe-title-group">
+                                        <h3 id="recipe-name-display">Grandma's Chocolate Cake</h3>
+                                        <span id="recipe-difficulty-badge" class="badge-difficulty medium">Medium</span>
+                                    </div>
+                                    <button id="copy-json-btn" class="btn-icon-tooltip" title="Copy Raw JSON">
+                                        <i data-lucide="copy"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="recipe-meta-grid">
+                                    <div class="meta-item">
+                                        <span class="meta-label">Prep Time</span>
+                                        <span class="meta-value" id="prep-time-display">15 mins</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-label">Cook Time</span>
+                                        <span class="meta-value" id="cook-time-display">35 mins</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-label">Calories</span>
+                                        <span class="meta-value" id="calories-display">2400 kcal</span>
+                                    </div>
+                                </div>
+
+                                <div class="recipe-content-grid">
+                                    <!-- Ingredients Checklist -->
+                                    <div class="recipe-section ingredients-section">
+                                        <h4>Ingredients</h4>
+                                        <ul id="ingredients-list" class="checklist">
+                                            <!-- Dynamic content -->
+                                        </ul>
+                                    </div>
+                                    
+                                    <!-- Step-by-Step Instructions -->
+                                    <div class="recipe-section instructions-section">
+                                        <h4>Instructions</h4>
+                                        <ol id="instructions-list" class="step-list">
+                                            <!-- Dynamic content -->
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- State 4: Error State -->
+                            <div id="output-error" class="output-state">
+                                <div class="error-content">
+                                    <i data-lucide="alert-triangle" class="icon-xl error-icon"></i>
+                                    <h3>Kitchen Emergency!</h3>
+                                    <p id="error-message">Failed to parse unstructured text. Please make sure the Ollama server is running and qwen2.5:1.5b model is fully pulled.</p>
+                                    <button id="retry-btn" class="btn btn-secondary">Retry Parse</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recording / History Timeline Section -->
+            <section class="history-section" id="history-section">
+                <div class="container">
+                    <div class="section-header">
+                        <div class="badge">Recorded Log</div>
+                        <h2 class="section-title">Culinary History Book</h2>
+                        <p class="section-desc">Every recipe parsed is recorded and saved locally. Revisit them anytime below.</p>
+                    </div>
+
+                    <div class="history-wrapper">
+                        <div class="history-header">
+                            <div class="history-count">
+                                <i data-lucide="book-open"></i>
+                                <span id="history-count-text">0 Recipes Saved</span>
+                            </div>
+                        </div>
+                        <div class="history-timeline" id="history-timeline">
+                            <!-- Dynamic history items -->
+                            <div class="timeline-empty">
+                                <i data-lucide="inbox" class="icon-lg"></i>
+                                <p>No records found. Parse your first recipe above to start logging!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="container">
+                    <p>&copy; 2026 Culinary AI. Powered by LangChain, Ollama & FastAPI.</p>
+                </div>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- CDNs: GSAP, Three.js, Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.39/dist/lenis.min.js"></script>
+    <!-- Script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
