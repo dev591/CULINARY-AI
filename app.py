@@ -83,20 +83,28 @@ async def parse_recipe(request: ParseRequest):
 async def get_history():
     return read_history()
 
-# Serve static folder
-static_dir = os.path.join(os.path.dirname(__file__), "static")
-if not os.path.exists(static_dir):
-    os.makedirs(static_dir)
-
-# Mount the static files router
-app.mount("/static", StaticFiles(directory=static_dir), name="static")
-
+# Serve static files from root for local running and Vercel compatibility
 @app.get("/")
 async def read_index():
-    index_path = os.path.join(static_dir, "index.html")
-    if os.path.exists(index_path):
-        return FileResponse(index_path)
-    return {"message": "Webapp files not ready yet. Please ensure index.html exists in static/ directory."}
+    if os.path.exists("index.html"):
+        return FileResponse("index.html")
+    return {"message": "index.html not found"}
+
+@app.get("/styles.css")
+async def read_styles():
+    return FileResponse("styles.css")
+
+@app.get("/app.js")
+async def read_js():
+    return FileResponse("app.js")
+
+@app.get("/chef.png")
+async def read_chef():
+    return FileResponse("chef.png")
+
+@app.get("/ingredients.png")
+async def read_ingredients():
+    return FileResponse("ingredients.png")
 
 if __name__ == "__main__":
     import uvicorn

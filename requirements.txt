@@ -1,0 +1,5 @@
+fastapi
+pydantic
+langchain-core
+langchain-ollama
+uvicorn
